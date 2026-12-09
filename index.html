@@ -19,6 +19,7 @@
   --topbar-h:52px; --ease:cubic-bezier(.25,.1,.25,1);
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;letter-spacing:-.006em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.02em}
@@ -40,6 +41,8 @@ input,textarea{font:inherit;color:var(--text)}
 .logo-title em{font-style:normal;color:var(--accent)}
 .logo-sub{font-size:11.5px;color:var(--text3);white-space:nowrap}
 .topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+#btnSide{width:34px;height:34px;border:0;border-radius:10px;background:#f5f5f7;color:var(--text2);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s var(--ease),color .2s var(--ease)}
+#btnSide:hover{background:#e8e8ed;color:var(--text)}
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ok);background:var(--ok-w);border:0;border-radius:99px;padding:4px 11px;white-space:nowrap;font-weight:500}
 .badge svg{flex-shrink:0}
 #btnMenu{display:none;width:36px;height:36px;border:0;border-radius:10px;background:#f5f5f7;align-items:center;justify-content:center;color:var(--text)}
@@ -47,7 +50,8 @@ input,textarea{font:inherit;color:var(--text)}
 /* ============ 布局 ============ */
 #layout{display:flex;align-items:stretch}
 #sidebar{width:248px;flex-shrink:0;background:rgba(251,251,253,.72);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-right:1px solid rgba(0,0,0,.06);padding:18px 12px 48px;height:calc(100vh - var(--topbar-h));position:sticky;top:var(--topbar-h);overflow-y:auto}
-#main{flex:1;min-width:0;padding:32px 36px 96px;max-width:1200px;margin:0 auto;width:100%}
+body.side-collapsed #sidebar{display:none}
+#main{flex:1;min-width:0;padding:18px 28px 24px;width:100%}
 
 /* ============ 侧边栏 ============ */
 .sgroup{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.06em;padding:18px 12px 7px;display:flex;align-items:center;gap:6px}
@@ -62,9 +66,9 @@ input,textarea{font:inherit;color:var(--text)}
 .tool{display:none;animation:fadeIn .26s var(--ease)}
 .tool.active{display:block}
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.tool-head{margin-bottom:22px;max-width:760px}
-.tool-head h2{font-size:26px;line-height:1.25}
-.tool-head p{margin:6px 0 0;color:var(--text2);font-size:13.5px}
+.tool-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.tool-head h2{font-size:21px;line-height:1.3}
+.tool-head p{margin:0;color:var(--text2);font-size:13px;max-width:960px}
 .tool-head code{font-family:var(--mono);font-size:12.5px;background:#f0f0f2;padding:1px 6px;border-radius:6px;color:#424245}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 10px}
 label.lbl{font-size:12.5px;color:var(--text2);display:block;margin:16px 0 8px;font-weight:600;letter-spacing:.01em}
@@ -93,7 +97,7 @@ select.ctl{appearance:none;-webkit-appearance:none;padding-right:32px;background
 input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;vertical-align:-2px}
 
 /* ============ 代码输入输出 ============ */
-.code{width:100%;min-height:120px;resize:vertical;border:1px solid var(--border2);border-radius:var(--radius);background:var(--panel);padding:12px 14px;font-family:var(--mono);font-size:13px;line-height:1.65;tab-size:2;display:block;transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
+.code{width:100%;min-height:150px;resize:vertical;border:1px solid var(--border2);border-radius:var(--radius);background:var(--panel);padding:12px 14px;font-family:var(--mono);font-size:13px;line-height:1.65;tab-size:2;display:block;transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
 .code:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 4px rgba(0,113,227,.12)}
 .code[readonly]{background:var(--panel-2);color:#424245;cursor:auto}
 .code-mini{min-height:90px}
@@ -110,6 +114,53 @@ input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;vertical-
 .spacer{flex:1}
 .status{font-size:12px;color:var(--text2);font-family:var(--mono)}
 .status.ok{color:var(--ok)} .status.err{color:var(--err)}
+.mini{border:0;background:#f5f5f7;color:var(--text2);font-size:12px;line-height:1;padding:6px 9px;border-radius:7px;transition:background .2s var(--ease),color .2s var(--ease)}
+.mini:hover{background:#e8e8ed;color:var(--text)}
+.mini.on{background:var(--accent-w);color:var(--accent);font-weight:600}
+.btn.ghost.on{background:var(--accent-w);color:var(--accent)}
+
+/* ============ 主编辑器：视口高度 + 拖拽分栏 ============ */
+#t-json-format.active{display:flex;flex-direction:column;height:calc(100vh - var(--topbar-h) - 42px);min-height:520px}
+.json-layout.split{grid-template-columns:var(--split-a,1fr) 14px var(--split-b,1fr);grid-template-rows:minmax(0,1fr);gap:0;align-items:stretch;flex:1;min-height:0}
+.json-layout.split .json-col{display:flex;flex-direction:column;min-height:0}
+.json-layout.split .input-col .code{flex:1;min-height:0;resize:none}
+.splitter{position:relative;cursor:col-resize;touch-action:none}
+.splitter::before{content:"";position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:1px;background:var(--border);border-radius:3px;transition:background .15s var(--ease),width .15s var(--ease)}
+.splitter:hover::before,.splitter:active::before{background:var(--accent);width:3px}
+body.split-dragging{user-select:none;cursor:col-resize}
+.json-layout.split.focus-left{grid-template-columns:minmax(0,1fr) 0 0}
+.json-layout.split.focus-right{grid-template-columns:0 0 minmax(0,1fr)}
+.json-layout.split.focus-left .splitter,.json-layout.split.focus-right .splitter{display:none}
+.json-layout.split.focus-left .output-col,.json-layout.split.focus-right .input-col{display:none}
+.json-layout.split .out-wrap{flex:1;min-height:0;display:flex;flex-direction:column}
+.json-layout.split .tree-root,.json-layout.split .tbl-wrap{flex:1;min-height:0;max-height:none}
+.json-layout.split #pathOut{display:flex;flex-direction:column;min-height:0}
+.json-layout.split #pathOut .row{margin:0 0 10px}
+.json-layout.split #pathOut .path-result{flex:1;min-height:0;max-height:none}
+.codeview{display:flex;flex:1;min-height:0;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;--cv-fs:13px}
+.codeview .gutter{flex-shrink:0;padding:12px 10px 12px 8px;background:var(--panel-2);border-right:1px solid #f0f0f2;overflow:hidden;user-select:none}
+.codeview .gutter-in{padding-top:0;text-align:right;white-space:pre;font-family:var(--mono);font-size:var(--cv-fs);line-height:1.65;color:#b4b4bb;will-change:transform}
+.codeview .pre{flex:1;min-height:0;max-height:none;padding:12px 16px;border:0;border-radius:0;background:transparent;white-space:pre;word-break:normal;tab-size:2;font-size:var(--cv-fs)}
+.codeview.wrap .pre{white-space:pre-wrap;word-break:break-word}
+.codeview.wrap .gutter{display:none}
+.input-editor .code{flex:1;min-width:0;min-height:0;height:auto;border:0;border-radius:0;background:transparent;padding:12px 14px;resize:none;white-space:pre;overflow:auto;font-size:var(--cv-fs);line-height:1.65;tab-size:2;box-shadow:none}
+.input-editor .code:focus{box-shadow:none;outline:none}
+.input-editor:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px rgba(0,113,227,.12)}
+.input-editor .gutter{background:var(--panel-2)}
+/* 转换类工具：输入区精简固定，结果区填满剩余高度 */
+@media (min-width:1101px){
+  .fill-tool.active{display:flex;flex-direction:column;height:calc(100vh - var(--topbar-h) - 42px);min-height:560px}
+  .fill-tool .panel{flex:1;min-height:0;display:flex;flex-direction:column}
+  .fill-tool .panel > textarea.code:not([readonly]){height:160px;min-height:0;flex:0 0 auto;resize:none}
+  .fill-tool .panel > textarea.code[readonly]{flex:1;min-height:0;max-height:none;resize:none}
+  .fill-tool .panel > .tree-root,.fill-tool .panel > .tbl-wrap{flex:1;min-height:0;max-height:none}
+  .fill-tool .panel > .path-result{flex:1;min-height:0;max-height:none}
+  .fill-tool .panel > .path-result:empty{display:none}
+  #t-diff.fill-tool #diffA,#t-diff.fill-tool #diffB{height:160px;min-height:0;resize:none}
+  #t-diff.fill-tool .panel > .json-layout{flex:0 0 auto}
+  #t-diff.fill-tool .diff-wrap{flex:1;min-height:0;max-height:none}
+}
+#diffA,#diffB{min-height:210px}
 
 /* ============ 页签 ============ */
 .tabs{display:inline-flex;flex-wrap:wrap;gap:2px;background:#f0f0f2;border:0;border-radius:10px;padding:2px;margin-bottom:12px;max-width:100%}
@@ -118,7 +169,7 @@ input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;vertical-
 .tab:hover:not(.on){color:var(--text)}
 .out-wrap{position:relative}
 /* 错误提示框 */
-.errbox{border:1px solid rgba(215,0,21,.18);background:var(--err-w);border-radius:var(--radius-lg);padding:14px 16px;margin-top:14px}
+.errbox{border:1px solid rgba(215,0,21,.18);background:var(--err-w);border-radius:var(--radius-lg);padding:14px 16px;margin-top:14px;max-height:200px;overflow:auto}
 .errbox .t{font-weight:600;color:var(--err);display:flex;align-items:center;gap:6px;font-size:13px}
 .errbox pre{margin:8px 0 0;font-family:var(--mono);font-size:12.5px;color:#8e0010;white-space:pre-wrap;word-break:break-all}
 .errbox .pos{color:var(--err);font-family:var(--mono);font-weight:600}
@@ -201,18 +252,31 @@ mark{margin:0 1px;padding:0 2px;border-radius:4px;background:rgba(255,214,10,.4)
 /* ============ 响应式 ============ */
 @media (max-width:1100px){
   .json-layout{grid-template-columns:1fr}
+  #t-json-format.active{height:auto;min-height:0}
+  .json-layout.split{grid-template-columns:1fr;grid-template-rows:auto;gap:14px}
+  .json-layout.split .splitter{display:none}
+  .json-layout.split .tree-root,.json-layout.split .tbl-wrap{max-height:600px}
+  .json-layout.split #pathOut .path-result{max-height:420px}
+  .json-layout.split.focus-left,.json-layout.split.focus-right{grid-template-columns:1fr}
+  .json-layout.split.focus-left .output-col,.json-layout.split.focus-right .input-col{display:flex}
+  #btnFocusIn,#btnFocusOut{display:none}
+  .json-layout.split .input-col .code{min-height:200px}
+  .codeview{flex:none;min-height:320px}
 }
 @media (max-width:900px){
   #btnMenu{display:inline-flex}
+  #btnSide{display:none}
+  body.side-collapsed #sidebar{display:block}
   #sidebar{position:fixed;left:0;top:var(--topbar-h);bottom:0;transform:translateX(-100%);transition:transform .28s var(--ease);z-index:58;width:260px;box-shadow:8px 0 30px rgba(0,0,0,.10);height:auto}
   #sidebar.open{transform:translateX(0)}
-  #main{padding:22px 16px 80px}
+  #main{padding:16px 14px 28px}
   #topbar{padding:0 14px}
   .logo-sub{display:none}
   .badge span{display:none}
   .badge{padding:4px}
   input,textarea,select,.ctl{font-size:16px}
   .code{font-size:16px}
+  .input-editor{--cv-fs:16px}
   .tool-head h2{font-size:22px}
   .panel{padding:16px}
 }
@@ -232,6 +296,9 @@ mark{margin:0 1px;padding:0 2px;border-radius:4px;background:rgba(255,214,10,.4)
 <body>
 
 <header id="topbar">
+  <button id="btnSide" aria-label="收起 / 展开工具列表" title="收起 / 展开工具列表">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M6 9h.01M6 13h.01"/></svg>
+  </button>
   <div class="logo">
     <div class="logo-mark">{ }</div>
     <div>
@@ -307,10 +374,10 @@ mark{margin:0 1px;padding:0 2px;border-radius:4px;background:rgba(255,214,10,.4)
     <section class="tool active" id="t-json-format">
       <div class="tool-head">
         <h2>JSON 在线解析 / 格式化</h2>
-        <p>粘贴或输入 JSON 即自动格式化；也可手动使用按钮。支持缩进调节、键排序、错误定位（行列）、树形与表格视图。</p>
+        <p>粘贴或输入 JSON 即自动格式化；支持缩进调节、键排序、错误定位（行列）、树形与表格视图。</p>
       </div>
-      <div class="json-layout">
-        <div class="json-col">
+      <div class="json-layout split" id="jsonLayout">
+        <div class="json-col input-col">
           <div class="toolbar" id="fmtToolbar">
             <button class="btn primary" data-act="format">格式化</button>
             <button class="btn" data-act="minify">压缩</button>
@@ -328,17 +395,22 @@ mark{margin:0 1px;padding:0 2px;border-radius:4px;background:rgba(255,214,10,.4)
               <button data-sort="none" class="on">不排序</button><button data-sort="asc">升序</button><button data-sort="desc">降序</button>
             </div>
           </div>
-          <textarea id="jsonIn" class="code" spellcheck="false" placeholder='{"name":"json.cn","tags":["json","工具"],"meta":{"online":true,"users":1280000}}'></textarea>
+          <div class="codeview input-editor" id="jsonInWrap">
+            <div class="gutter" hidden><div id="jsonInGutter" class="gutter-in"></div></div>
+            <textarea id="jsonIn" class="code" wrap="off" spellcheck="false" placeholder='{"name":"json.cn","tags":["json","工具"],"meta":{"online":true,"users":1280000}}'></textarea>
+          </div>
           <div class="auxbar">
             <button class="btn ghost" id="btnExample">载入示例</button>
             <button class="btn ghost" id="btnClear">清空</button>
             <button class="btn ghost" id="btnUpload">上传文件</button>
             <input type="file" id="jsonFile" hidden accept=".json,.txt,application/json">
             <span class="spacer"></span>
+            <button class="btn ghost" id="btnFocusIn">全屏编辑</button>
             <span id="jsonStatus" class="status"></span>
           </div>
         </div>
-        <div class="json-col">
+        <div class="splitter" id="jsonSplitter" title="拖拽调整分栏宽度，双击恢复默认"></div>
+        <div class="json-col output-col">
           <div class="tabs" id="outTabs">
             <button class="tab on" data-view="text">格式化结果</button>
             <button class="tab" data-view="tree">树形</button>
@@ -346,7 +418,10 @@ mark{margin:0 1px;padding:0 2px;border-radius:4px;background:rgba(255,214,10,.4)
             <button class="tab" data-view="jsonpath">JSONPath</button>
           </div>
           <div class="out-wrap">
-            <pre id="jsonOut" class="pre"></pre>
+            <div class="codeview" id="jsonOutWrap">
+              <div class="gutter" hidden><div id="jsonGutter" class="gutter-in"></div></div>
+              <pre id="jsonOut" class="pre"></pre>
+            </div>
             <div id="treeOut" hidden></div>
             <div id="tableOut" hidden></div>
             <div id="pathOut" hidden>
@@ -361,8 +436,14 @@ mark{margin:0 1px;padding:0 2px;border-radius:4px;background:rgba(255,214,10,.4)
           <div class="auxbar">
             <button class="btn ghost" id="btnCopyOut">复制结果</button>
             <button class="btn ghost" id="btnDownload">下载 .json</button>
+            <button class="mini" id="btnWrap" title="自动换行">自动换行</button>
+            <button class="mini" id="btnFontMinus" title="减小字号">A−</button>
+            <button class="mini" id="btnFontPlus" title="增大字号">A＋</button>
+            <button class="mini" id="btnOutExpand" title="展开树形全部节点" hidden>展开全部</button>
+            <button class="mini" id="btnOutCollapse" title="收起树形全部节点" hidden>收起全部</button>
             <span class="spacer"></span>
             <span id="jsonMeta" class="status"></span>
+            <button class="btn ghost" id="btnFocusOut">全屏结果</button>
           </div>
         </div>
       </div>
@@ -377,7 +458,7 @@ mark{margin:0 1px;padding:0 2px;border-radius:4px;background:rgba(255,214,10,.4)
     </section>
 
     <!-- ============ JSON 对比 ============ -->
-    <section class="tool" id="t-diff">
+    <section class="tool fill-tool" id="t-diff">
       <div class="tool-head"><h2>JSON 对比</h2><p>比较两段 JSON 的差异（先格式化后逐行对比，绿色为新增、红色为删除）。</p></div>
       <div class="panel">
         <div class="json-layout">
@@ -390,7 +471,7 @@ mark{margin:0 1px;padding:0 2px;border-radius:4px;background:rgba(255,214,10,.4)
     </section>
 
     <!-- ============ JSON ↔ XML ============ -->
-    <section class="tool" id="t-xml">
+    <section class="tool fill-tool" id="t-xml">
       <div class="tool-head"><h2>JSON 转 XML / XML 转 JSON</h2><p>双向转换。JSON 转 XML 时，对象键可作为 XML 元素，键名以 @ 开头视为属性，#text 视为文本内容。</p></div>
       <div class="panel">
         <div class="row">
@@ -406,7 +487,7 @@ mark{margin:0 1px;padding:0 2px;border-radius:4px;background:rgba(255,214,10,.4)
     </section>
 
     <!-- ============ JSON ↔ YAML ============ -->
-    <section class="tool" id="t-yaml">
+    <section class="tool fill-tool" id="t-yaml">
       <div class="tool-head"><h2>JSON 转 YAML / YAML 转 JSON</h2><p>双向转换。YAML 解析支持嵌套映射/列表、引号字符串、注释与常见标量类型。</p></div>
       <div class="panel">
         <div class="row">
@@ -421,7 +502,7 @@ mark{margin:0 1px;padding:0 2px;border-radius:4px;background:rgba(255,214,10,.4)
     </section>
 
     <!-- ============ JSON ↔ CSV ============ -->
-    <section class="tool" id="t-csv">
+    <section class="tool fill-tool" id="t-csv">
       <div class="tool-head"><h2>JSON 转 CSV / CSV 转 JSON</h2><p>双向转换。JSON 转 CSV 会将嵌套对象按点号路径展开成列；CSV 转 JSON 以首行为表头。</p></div>
       <div class="panel">
         <div class="row">
@@ -438,7 +519,7 @@ mark{margin:0 1px;padding:0 2px;border-radius:4px;background:rgba(255,214,10,.4)
     </section>
 
     <!-- ============ JSON 转 Table ============ -->
-    <section class="tool" id="t-table">
+    <section class="tool fill-tool" id="t-table">
       <div class="tool-head"><h2>JSON 转 Table（表格视图）</h2><p>将对象数组或嵌套对象转换为表格预览，列标题为展平后的字段路径。</p></div>
       <div class="panel">
         <textarea id="tblIn" class="code" spellcheck="false" placeholder='[{"name":"json.cn","meta":{"online":true,"users":1280000}},{"name":"doubao","meta":{"online":true,"users":500000}}]'></textarea>
@@ -448,7 +529,7 @@ mark{margin:0 1px;padding:0 2px;border-radius:4px;background:rgba(255,214,10,.4)
     </section>
 
     <!-- ============ JSON 转编程语言 ============ -->
-    <section class="tool" id="t-lang">
+    <section class="tool fill-tool" id="t-lang">
       <div class="tool-head"><h2>JSON 转编程语言</h2><p>将 JSON 转换为指定语言的变量/类/结构体定义，便于接口联调快速生成代码骨架。</p></div>
       <div class="panel">
         <div class="row">
@@ -473,7 +554,7 @@ mark{margin:0 1px;padding:0 2px;border-radius:4px;background:rgba(255,214,10,.4)
     </section>
 
     <!-- ============ JSON 路径查询 ============ -->
-    <section class="tool" id="t-path">
+    <section class="tool fill-tool" id="t-path">
       <div class="tool-head"><h2>JSON 路径查询（JSONPath）</h2><p>用 JSONPath 表达式提取数据，如 <code>$.data.users[0].name</code>、<code>$..price</code>、<code>$.items[*].id</code>，支持简单过滤 <code>[?(@.age&gt;18)]</code>。</p></div>
       <div class="panel">
         <textarea id="pathIn" class="code" spellcheck="false" placeholder='{"data":{"users":[{"name":"Alice","age":28},{"name":"Bob","age":16}]}}'></textarea>
@@ -487,7 +568,7 @@ mark{margin:0 1px;padding:0 2px;border-radius:4px;background:rgba(255,214,10,.4)
     </section>
 
     <!-- ============ JSON 转 SQL ============ -->
-    <section class="tool" id="t-sql">
+    <section class="tool fill-tool" id="t-sql">
       <div class="tool-head"><h2>JSON 转 SQL</h2><p>将对象数组/对象生成 MySQL 风格建表语句与 INSERT 语句；嵌套结构写入 TEXT 列。</p></div>
       <div class="panel">
         <div class="row">
@@ -502,7 +583,7 @@ mark{margin:0 1px;padding:0 2px;border-radius:4px;background:rgba(255,214,10,.4)
     </section>
 
     <!-- ============ JSON 树形查看 ============ -->
-    <section class="tool" id="t-tree">
+    <section class="tool fill-tool" id="t-tree">
       <div class="tool-head"><h2>JSON 树形查看</h2><p>以可折叠树形展示 JSON 结构，点击箭头展开/收起节点。</p></div>
       <div class="panel">
         <textarea id="treeIn" class="code" spellcheck="false" placeholder='{"name":"json.cn","meta":{"online":true,"users":1280000},"items":[1,2,{"k":"v"}]}'></textarea>
@@ -532,7 +613,7 @@ mark{margin:0 1px;padding:0 2px;border-radius:4px;background:rgba(255,214,10,.4)
     </section>
 
     <!-- ============ JSON 排序 ============ -->
-    <section class="tool" id="t-sort">
+    <section class="tool fill-tool" id="t-sort">
       <div class="tool-head"><h2>JSON 排序</h2><p>递归按键名字母顺序排序（升序/降序）后输出。</p></div>
       <div class="panel">
         <textarea id="sortIn" class="code" spellcheck="false" placeholder='{"z":1,"a":{"y":2,"b":3}}'></textarea>
@@ -1088,10 +1169,13 @@ function showFmtErr(r){
 }
 function renderFmtOutput(){
   const v = fmt.view;
-  $('jsonOut').hidden = v !== 'text';
+  $('jsonOutWrap').hidden = v !== 'text';
   $('treeOut').hidden = v !== 'tree';
   $('tableOut').hidden = v !== 'table';
   $('pathOut').hidden = v !== 'jsonpath';
+  ['btnWrap', 'btnFontMinus', 'btnFontPlus'].forEach(id => { $(id).hidden = v !== 'text'; });
+  ['btnOutExpand', 'btnOutCollapse'].forEach(id => { $(id).hidden = v !== 'tree' || !fmt.has; });
+  syncGutter();
   if (v === 'tree') $('treeOut').innerHTML = fmt.has ? treeHtml(fmt.val) : '';
   if (v === 'table'){
     if (fmt.has) renderFmtTable();
@@ -1166,10 +1250,11 @@ $('btnExample').addEventListener('click', () => {
     ],
     empty: null, nested: { a: { b: { c: { d: '深层次值' } } } }
   }, null, 2);
+  syncInGutter();
   runFmtAction('format');
 });
 $('btnClear').addEventListener('click', () => {
-  $('jsonIn').value = ''; $('jsonOut').innerHTML = '';
+  $('jsonIn').value = ''; syncInGutter(); $('jsonOut').innerHTML = '';
   $('errBox').hidden = true; fmt.val = null; fmt.has = false; fmt.outText = '';
   $('jsonStatus').textContent = ''; $('jsonMeta').textContent = '';
   $('treeOut').innerHTML = ''; $('tableOut').innerHTML = '';
@@ -1181,7 +1266,7 @@ $('jsonFile').addEventListener('change', e => {
   const f = e.target.files[0];
   if (!f) return;
   const rd = new FileReader();
-  rd.onload = () => { $('jsonIn').value = rd.result; runFmtAction('format'); toast('已载入文件 ' + f.name); };
+  rd.onload = () => { $('jsonIn').value = rd.result; syncInGutter(); runFmtAction('format'); toast('已载入文件 ' + f.name); };
   rd.readAsText(f);
   e.target.value = '';
 });
@@ -2592,6 +2677,102 @@ $('btnImgDownload').addEventListener('click', () => { if (imgState.dataUrl) down
 $('btnImgClear').addEventListener('click', () => {
   $('imgOut').value = ''; $('imgPreview').hidden = true; imgState.dataUrl = '';
 });
+
+/* ================= 主编辑器布局：分栏 / 全屏 / 行号 / 字号 ================= */
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+function syncGutter(){
+  const pre = $('jsonOut'), g = $('jsonGutter');
+  const txt = pre.textContent;
+  const n = txt ? txt.split('\n').length : 0;
+  g.textContent = n ? Array.from({ length: n }, (_, i) => i + 1).join('\n') : '';
+  g.parentElement.hidden = !n;
+  g.style.transform = 'translateY(-' + pre.scrollTop + 'px)';
+}
+function syncInGutter(){
+  const ta = $('jsonIn'), g = $('jsonInGutter');
+  const n = ta.value ? ta.value.split('\n').length : 0;
+  g.textContent = n ? Array.from({ length: n }, (_, i) => i + 1).join('\n') : '';
+  g.parentElement.hidden = !n;
+  g.style.transform = 'translateY(-' + ta.scrollTop + 'px)';
+}
+let outFs = 13;
+function setOutFs(v){
+  outFs = Math.min(18, Math.max(11, v));
+  $('jsonOutWrap').style.setProperty('--cv-fs', outFs + 'px');
+  syncGutter();
+}
+(function initEditorLayout(){
+  const layout = $('jsonLayout'), sp = $('jsonSplitter');
+  const KEY = 'toolbox.splitRatio';
+  const clamp = r => Math.min(0.8, Math.max(0.2, r));
+  let ratio = 0.5;
+  const saved = parseFloat(lsGet(KEY));
+  if (saved >= 0.2 && saved <= 0.8) ratio = saved;
+  function applyRatio(){
+    layout.style.setProperty('--split-a', ratio + 'fr');
+    layout.style.setProperty('--split-b', (1 - ratio) + 'fr');
+  }
+  applyRatio();
+  sp.addEventListener('pointerdown', e => {
+    if (window.innerWidth <= 1100 || (e.button !== undefined && e.button !== 0)) return;
+    const rect = layout.getBoundingClientRect();
+    const spW = sp.getBoundingClientRect().width;
+    const usable = rect.width - spW;
+    if (usable <= 0) return;
+    const move = ev => { ratio = clamp((ev.clientX - rect.left - spW / 2) / usable); applyRatio(); };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      document.body.classList.remove('split-dragging');
+      lsSet(KEY, ratio);
+    };
+    document.body.classList.add('split-dragging');
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  });
+  sp.addEventListener('dblclick', () => { ratio = 0.5; applyRatio(); lsDel(KEY); });
+  function setFocus(mode){
+    layout.classList.remove('focus-left', 'focus-right');
+    if (mode) layout.classList.add('focus-' + mode);
+    const inBtn = $('btnFocusIn'), outBtn = $('btnFocusOut');
+    inBtn.textContent = mode === 'left' ? '退出全屏' : '全屏编辑';
+    outBtn.textContent = mode === 'right' ? '退出全屏' : '全屏结果';
+    inBtn.classList.toggle('on', mode === 'left');
+    outBtn.classList.toggle('on', mode === 'right');
+  }
+  $('btnFocusIn').addEventListener('click', () => setFocus(layout.classList.contains('focus-left') ? null : 'left'));
+  $('btnFocusOut').addEventListener('click', () => setFocus(layout.classList.contains('focus-right') ? null : 'right'));
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') setFocus(null); });
+  $('btnWrap').addEventListener('click', () => {
+    const on = $('jsonOutWrap').classList.toggle('wrap');
+    $('btnWrap').classList.toggle('on', on);
+    syncGutter();
+  });
+  $('btnFontMinus').addEventListener('click', () => setOutFs(outFs - 1));
+  $('btnFontPlus').addEventListener('click', () => setOutFs(outFs + 1));
+  $('btnOutExpand').addEventListener('click', () => { if (!$('treeOut').hidden) treeSetAll($('treeOut'), true); });
+  $('btnOutCollapse').addEventListener('click', () => { if (!$('treeOut').hidden) treeSetAll($('treeOut'), false); });
+  $('jsonOut').addEventListener('scroll', () => {
+    $('jsonGutter').style.transform = 'translateY(-' + $('jsonOut').scrollTop + 'px)';
+  });
+  $('jsonIn').addEventListener('input', syncInGutter);
+  $('jsonIn').addEventListener('scroll', () => {
+    $('jsonInGutter').style.transform = 'translateY(-' + $('jsonIn').scrollTop + 'px)';
+  });
+  syncInGutter();
+})();
+(function initSidebarCollapse(){
+  const KEY = 'toolbox.sidebarHidden';
+  if (lsGet(KEY) === '1') document.body.classList.add('side-collapsed');
+  $('btnSide').addEventListener('click', () => {
+    const hidden = document.body.classList.toggle('side-collapsed');
+    lsSet(KEY, hidden ? '1' : '0');
+  });
+})();
 
 /* ================= 导航 / 路由 ================= */
 function toggleMenu(force){
